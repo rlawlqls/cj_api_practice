@@ -1,0 +1,125 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 날씨지도</title>
+<style>
+:root{font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;color:#162c3d;background:#f3f6f8;font-synthesis:none;--muted:#637687;--line:#e2e8ed}
+*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #336fca;outline-offset:3px}
+.shell{max-width:1180px;margin:auto;padding:32px 24px 20px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dce3e9;padding-bottom:23px;margin-bottom:23px}
+h1{font-size:30px;letter-spacing:-1.6px;margin:0 0 8px}p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}.refresh{border:1px solid #d3dce4;background:#fff;color:#263b4c;padding:11px 15px;border-radius:9px;font-weight:700}.refresh:disabled{opacity:.5;cursor:wait}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}.panel-head{padding:23px 24px 12px;display:flex;justify-content:space-between;gap:18px;align-items:center}h2{margin:0 0 6px;font-size:19px;letter-spacing:-.7px}.badge{font-size:12px;color:#497181;white-space:nowrap}
+.map-wrap{position:relative;background:#f7fafb;margin:12px 16px;border-radius:14px;overflow:hidden}#map{display:block;width:100%;height:min(66vh,700px);min-height:470px}.region{fill:#e2e8ec;stroke:#748795;stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .45s,stroke .15s}.region:hover,.region:focus{stroke:#183f58;stroke-width:2.4}.label{cursor:pointer;outline:none}.label rect{fill:#fff;fill-opacity:.96;stroke:#d5e0e7;stroke-width:.8}.label text{fill:#213b4d;font-size:12px;font-weight:700;pointer-events:none}.label .temp{font-size:14px}.connector{stroke:#637687;stroke-width:1;pointer-events:none}.label:hover rect,.label:focus rect{stroke:#183f58;stroke-width:1.8}.label .icon{font-size:13px}.wet .icon{animation:bob 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bob{50%{transform:translateY(-2px)}}
+.legend{padding:4px 24px 20px}.legend-colors{display:flex;margin:12px 0 5px;border-radius:6px;overflow:hidden;height:11px}.legend-colors span{flex:1}.legend-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.legend-note{font-size:12px;margin-top:12px}
+.status{padding:0 24px 16px;min-height:30px;font-size:12px}
+.list{padding:4px 17px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.city{display:flex;align-items:center;justify-content:space-between;gap:7px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px 10px;text-align:left;color:#243d4e}.city:hover{background:#f5f9fb;border-color:#9cb3c4}.city-name{font-size:13px;font-weight:700;white-space:nowrap}.city small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.city strong{font-size:15px;white-space:nowrap}.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--temp-color,#e2e8ec);margin-right:5px}footer{margin-top:18px;font-size:12px;color:#687e8c;line-height:1.8}footer a{color:inherit}
+dialog{border:0;border-radius:20px;color:#162c3d;padding:0;width:min(470px,calc(100% - 28px));max-height:90vh;box-shadow:0 24px 80px #19374740}dialog::backdrop{background:#142b3b80;backdrop-filter:blur(3px)}.dialog-head{padding:22px 24px 14px;display:flex;justify-content:space-between;align-items:flex-start}.close{border:0;background:#edf2f5;border-radius:50%;width:34px;height:34px;font-size:22px;color:#425a6b}.dialog-body{padding:0 24px 24px}.current{border-radius:14px;padding:18px;background:#f0f6f9;display:flex;justify-content:space-between;align-items:center}.bigtemp{font-size:44px;letter-spacing:-2px;font-weight:800}.condition{font-size:16px;font-weight:700}.weather-emoji{font-size:44px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 22px}.metric{background:#f5f7f8;border-radius:10px;padding:11px;font-size:12px;color:var(--muted)}.metric strong{display:block;color:#20394c;font-size:15px;margin-top:5px}h3{font-size:14px;margin:18px 0 10px}.recs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.recommendation{border:1px solid var(--line);border-radius:12px;padding:13px}.recommendation .emoji{font-size:26px}.recommendation small{display:block;color:var(--muted);margin:5px 0}.recommendation strong{font-size:14px;line-height:1.5}.forecast{display:flex;gap:7px;overflow:auto}.hour{flex:1;min-width:65px;text-align:center;background:#f5f7f8;padding:9px 5px;border-radius:10px;font-size:12px}.hour span,.hour strong{display:block;margin:6px 0}.error{color:#a34831}.empty{padding:16px;background:#f7f9fa;border-radius:10px}
+@media(max-width:800px){.shell{padding:20px 12px}.layout{grid-template-columns:1fr}header{gap:10px}h1{font-size:25px}#map{height:58vh;min-height:440px}.panel-head{padding:18px 17px 10px}.list{grid-template-columns:repeat(3,1fr)}}@media(max-width:480px){.list{grid-template-columns:1fr 1fr}.refresh{padding:9px;font-size:12px}.map-wrap{margin:9px}.badge{font-size:10px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div><h1>오늘의 날씨지도</h1><p>지역별 실황 기온을 확인하고 외출 준비와 식사 메뉴를 골라보세요.</p></div><button class="refresh" id="refresh">↻ 새로고침</button></header>
+<div class="layout">
+<section class="panel"><div class="panel-head"><div><h2>전국 기온 지도</h2><p>지역을 선택하면 상세 날씨가 열립니다.</p></div><span class="badge" id="observed-time">실황 조회 중</span></div>
+<div class="map-wrap"><svg id="map" viewBox="0 0 710 660" aria-label="대한민국 시도별 기온 지도"></svg></div>
+<div class="legend"><div class="legend-colors" id="legend"></div><div class="legend-labels"><span>−10℃ 이하</span><span>0℃</span><span>10℃</span><span>20℃</span><span>30℃ 이상</span></div><p class="legend-note">각 시도의 대표 격자 관측 기온 · 회색은 조회 중 또는 정보 없음</p></div>
+<p class="status" id="status" role="status">행정구역과 날씨 정보를 불러오는 중입니다.</p></section>
+<section class="panel"><div class="panel-head"><div><h2>지역별 날씨</h2><p>전국 17개 시도</p></div></div><div id="cities" class="list"></div></section>
+</div>
+<footer>날씨 데이터 <a href="https://www.data.go.kr/data/15084084/openapi.do" target="_blank" rel="noopener">기상청 단기예보 조회서비스</a> · 지도 경계 <a href="https://github.com/KnellBalm/kr-admin-geojson" target="_blank" rel="noopener">대한민국 행정구역 GeoJSON</a><br>기온과 추천은 각 시도의 대표 관측 지점 기준이며, 지역 내부의 기온 차이가 있을 수 있습니다.</footer>
+</main>
+<dialog id="detail"><div class="dialog-head"><div><h2 id="detail-title"></h2><p id="detail-time"></p></div><button class="close" id="close" aria-label="닫기">×</button></div><div class="dialog-body" id="detail-body"></div></dialog>
+<script>
+const regions = [
+ ["11","서울",126.98,37.57,-64,-20],["28","인천",126.70,37.46,-67,29],["41","경기",127.05,37.23,29,1],
+ ["51","강원",128.24,37.66,6,-10],["43","충북",127.83,36.86,14,-22],["44","충남",126.85,36.53,-36,0],
+ ["36","세종",127.26,36.48,-67,31],["30","대전",127.38,36.35,15,45],["47","경북",128.85,36.50,7,0],
+ ["45","전북",127.12,35.80,-30,0],["27","대구",128.60,35.87,-15,-20],["31","울산",129.31,35.54,47,-10],
+ ["48","경남",128.17,35.37,-15,13],["26","부산",129.07,35.18,37,24],["29","광주",126.85,35.16,-58,-10],
+ ["46","전남",126.85,34.73,1,20],["50","제주",126.56,33.38,5,6]
+];
+const stops=[[-10,"#3f65af"],[0,"#93b8e0"],[10,"#c5e3ce"],[20,"#f8df8d"],[30,"#e97d63"]];
+const svg=document.querySelector("#map"), dialog=document.querySelector("#detail");
+const weather=new Map(), errors=new Map(), paths=new Map(), labels=new Map(), buttons=new Map();
+const $=id=>document.getElementById(id);
+let activeRegion=null, requestVersion=0, loading=false;
+function makeSvg(tag,attrs){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}
+function project([lon,lat]){return [(lon-124.5)*88+30,(38.85-lat)*104+16]}
+function color(t){
+ if(t==null)return "#e2e8ec";
+ if(t<=stops[0][0])return stops[0][1];
+ for(let i=1;i<stops.length;i++){if(t<=stops[i][0]){const [a,c]=stops[i-1],[b,d]=stops[i],ratio=(t-a)/(b-a);const rgb=[1,3,5].map(n=>Math.round(parseInt(c.slice(n,n+2),16)*(1-ratio)+parseInt(d.slice(n,n+2),16)*ratio));return "rgb("+rgb.join(",")+")"}}
+ return stops.at(-1)[1];
+}
+function ringPath(ring){return ring.map((p,i)=>{const [x,y]=project(p);return (i?"L":"M")+x.toFixed(1)+","+y.toFixed(1)}).join("")+"Z"}
+function geometryPath(g){const polys=g.type==="Polygon"?[g.coordinates]:g.coordinates;return polys.map(poly=>poly.map(ringPath).join("")).join("")}
+function condition(w){
+ const p=w.precipitation_type;
+ const wet={1:["🌧️","비"],2:["🌨️","비/눈"],3:["❄️","눈"],4:["🌦️","소나기"],5:["🌧️","빗방울"],6:["🌨️","빗방울/눈날림"],7:["❄️","눈날림"]};
+ if(wet[p])return [...wet[p],true];
+ if(p!==0)return ["🌡️","강수 정보 없음",false];
+ const sky={1:["☀️","맑음"],3:["🌤️","구름 많음"],4:["☁️","흐림"]};
+ return [...(sky[w.sky_code]||["🌡️","강수 없음"]),false];
+}
+function bindSelect(el,name){el.addEventListener("click",()=>openDetail(name));el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetail(name)}})}
+async function drawMap(){
+ try{const r=await fetch("/korea-regions.geojson");if(!r.ok)throw Error();const geo=await r.json();
+ const shapes=makeSvg("g",{}),annotations=makeSvg("g",{});svg.replaceChildren(shapes,annotations);
+ for(const f of geo.features){const region=regions.find(x=>x[0]===f.properties.CTPRVN_CD);if(!region)continue;const name=region[1];const path=makeSvg("path",{d:geometryPath(f.geometry),class:"region","fill-rule":"evenodd",tabindex:0,role:"button","aria-label":name});shapes.append(path);paths.set(name,path);bindSelect(path,name)}
+ for(const [,name,lon,lat,dx,dy] of regions){const [x,y]=project([lon,lat]),cx=x+dx,cy=y+dy;
+ if(dx||dy)annotations.append(makeSvg("line",{x1:x,y1:y,x2:cx,y2:cy,class:"connector"}));
+ const label=makeSvg("g",{class:"label",transform:"translate("+cx+","+cy+")",tabindex:0,role:"button","aria-label":name});label.append(makeSvg("rect",{x:-27,y:-17,width:54,height:38,rx:7}));
+ const text=makeSvg("text",{"text-anchor":"middle",x:-7,y:-3});text.textContent=name;label.append(text);const symbol=makeSvg("text",{"text-anchor":"middle",x:15,y:-3,class:"icon"});symbol.textContent="";label.append(symbol);
+ const temp=makeSvg("text",{"text-anchor":"middle",y:13,class:"temp"});temp.textContent="—";label.append(temp);annotations.append(label);labels.set(name,label);bindSelect(label,name);
+ updateRegion(name);
+ }
+ }catch{ svg.replaceChildren();const message=makeSvg("text",{x:355,y:330,"text-anchor":"middle",fill:"#637687","font-size":14});message.textContent="지도 경계를 불러오지 못했습니다. 새로고침으로 재시도하세요.";svg.append(message); }
+}
+function updateRegion(name){
+ const w=weather.get(name),c=color(w?.temperature),state=w?condition(w):["","정보 없음",false],p=paths.get(name),l=labels.get(name),b=buttons.get(name);
+ if(p){p.style.fill=c;p.setAttribute("aria-label",name+" "+(w?w.temperature+"도":errors.has(name)?"정보 없음":"조회 중"))}
+ if(l){l.querySelector(".temp").textContent=w?w.temperature+"°":errors.has(name)?"오류":"—";l.querySelector(".icon").textContent=w?state[0]:"";l.classList.toggle("wet",state[2]);l.setAttribute("aria-label",name+" "+(w?w.temperature+"도":errors.has(name)?"정보 없음":"조회 중"))}
+ if(b){b.style.setProperty("--temp-color",c);b.querySelector("small").textContent=w?state[0]+" "+state[1]:errors.has(name)?"조회 실패":"조회 중";b.querySelector("strong").textContent=w?w.temperature+"°":"—"}
+}
+function formatTime(t){return new Date(t).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})}
+async function getJSON(url){const r=await fetch(url);const data=await r.json();if(!r.ok)throw Error(typeof data.detail==="string"?data.detail:"날씨 조회 실패");return data}
+async function refresh(){
+ if(loading)return;loading=true;$("refresh").disabled=true;weather.clear();errors.clear();regions.forEach(r=>updateRegion(r[1]));$("status").textContent="기상청 실황을 조회하고 있습니다."; $("observed-time").textContent="실황 조회 중";
+ await Promise.all(regions.map(async ([,name])=>{try{weather.set(name,await getJSON("/api/v1/observation?region="+encodeURIComponent(name)))}catch(e){errors.set(name,e.message)}finally{updateRegion(name)}}));
+ const first=weather.values().next().value;$("observed-time").textContent=first?formatTime(first.observed_at)+" 기준":"실황 조회 실패";
+ $("status").textContent=weather.size+" / 17개 지역 조회 완료"+(errors.size?" · "+errors.size+"개 조회 실패. "+(weather.size?"새로고침으로 재시도하세요.":errors.values().next().value):"");
+ $("status").classList.toggle("error",errors.size>0);loading=false;$("refresh").disabled=false;
+ if(activeRegion&&dialog.open)openDetail(activeRegion);
+}
+function recs(w){const t=w.temperature,p=w.precipitation_type;let item,food;
+ if(t<0){item=["🧣","목도리 · 장갑"];food=["🍲","김치찌개 · 어묵탕"]}else if(t<10){item=["🧥","코트 · 목도리"];food=["🍜","칼국수 · 된장찌개"]}else if(t<20){item=["🧥","가벼운 재킷"];food=["🍚","비빔밥 · 우동"]}else if(t<28){item=["🧴","선크림 · 가벼운 옷"];food=["🥗","샐러드 · 비빔국수"]}else{item=["⛱️","양산 · 물병"];food=["🍜","냉면 · 콩국수"]}
+ if([1,2,3,4,5,6,7].includes(p)){item=["☂️","우산 · "+(t<10?"방한 외투":"방수 신발")];if(t<28)food=["🍲","수제비 · 파전"]}
+ return [item,food];
+}
+function addText(parent,tag,cls,value){const e=document.createElement(tag);e.className=cls;e.textContent=value;parent.append(e);return e}
+function val(v,u=""){return v==null?"정보 없음":v+u}
+async function openDetail(name){
+ activeRegion=name;const version=++requestVersion;const w=weather.get(name);$("detail-title").textContent=name+" 날씨";$("detail-time").textContent=w?formatTime(w.observed_at)+" 관측 · 한국 표준시":"초단기실황";
+ const body=$("detail-body");body.replaceChildren();if(!dialog.open)dialog.showModal();
+ if(!w){addText(body,"p","empty error",errors.get(name)||"실황 조회 중입니다.");return}
+ const [icon,status]=condition(w),current=document.createElement("div");current.className="current";body.append(current);
+ const left=document.createElement("div");current.append(left);addText(left,"div","bigtemp",w.temperature+"℃");addText(left,"div","condition",status);addText(current,"div","weather-emoji",icon);
+ const metrics=document.createElement("div");metrics.className="metrics";body.append(metrics);
+ for(const [title,value] of [["습도",val(w.humidity,"%")],["1시간 강수량",val(w.precipitation,"mm")],["풍속",val(w.wind_speed,"m/s")]]){const m=addText(metrics,"div","metric",title);addText(m,"strong","",value)}
+ addText(body,"h3","","날씨 맞춤 추천");const recommendation=document.createElement("div");recommendation.className="recs";body.append(recommendation);
+ recs(w).forEach(([emoji,label],i)=>{const box=document.createElement("div");box.className="recommendation";recommendation.append(box);addText(box,"span","emoji",emoji);addText(box,"small","",i?"오늘의 메뉴":"외출 아이템");addText(box,"strong","",label)});
+ addText(body,"h3","","앞으로의 초단기예보");const forecast=addText(body,"div","forecast","예보 조회 중…");
+ try{const data=await getJSON("/api/v1/weather?region="+encodeURIComponent(name));if(version!==requestVersion)return;forecast.replaceChildren();const slots=data.items[0]?.forecasts||[];if(!slots.length){forecast.textContent="예보 정보 없음";return}
+ for(const slot of slots){const hour=document.createElement("div");hour.className="hour";forecast.append(hour);addText(hour,"div","",new Date(slot.forecast_at).toLocaleTimeString("ko-KR",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hour12:false}));const [symbol,description]=condition(slot);addText(hour,"span","",symbol);addText(hour,"strong","",val(slot.temperature,"℃"));addText(hour,"div","",description)}
+ }catch(e){if(version===requestVersion){forecast.textContent=e.message;forecast.classList.add("error")}}
+}
+for(const [,name] of regions){const b=document.createElement("button");b.className="city";const div=document.createElement("div");b.append(div);const title=addText(div,"div","city-name","");const swatch=document.createElement("span");swatch.className="swatch";title.append(swatch,document.createTextNode(name));addText(div,"small","","조회 중");addText(b,"strong","","—");b.addEventListener("click",()=>openDetail(name));$("cities").append(b);buttons.set(name,b)}
+for(const [,c] of stops){const s=document.createElement("span");s.style.background=c;$("legend").append(s)}
+$("refresh").addEventListener("click",()=>{if(!paths.size)drawMap();refresh()});$("close").addEventListener("click",()=>dialog.close());dialog.addEventListener("close",()=>{activeRegion=null;requestVersion++});dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});
+drawMap();refresh();
+</script>
+</body>
+</html>
+
